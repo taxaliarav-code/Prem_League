@@ -1,0 +1,227 @@
+---
+title: "Project1_AravTaxali"
+output: 
+  html_document: 
+    toc: true
+    toc_float: true
+date: "2025-10-07"
+---
+
+```{r setup, include=FALSE}
+# Install files
+library(tidyverse)
+library(ggplot2)
+```
+
+# Introduction
+
+In this report I will be going over the stats of the outfield players of the premier league during the 24/25 season. I got my data set from this [website](https://data.scorenetwork.org/soccer/epl-player-stats-2425.html) and you can get a more detailed view of the statistics from the ESPN [website](https://www.espn.com/soccer/stats/_/league/ENG.1/season/2024). A few questions we will go into is that is there a relationship between the position and the fouls and is there a relationship between goals and passes completed.
+
+![](images/Prem_Logo.png)
+
+Premier League logo
+
+# Data Preparation
+
+After I downloaded the data set, I first removed all the variables that little to no use or are very similar to another variable. Then I removed all the goalkeepers from this set, since their stats don't match with the rest of the outfield players. One of the challenges I faced during the trimming process was trying to get all the categorical variables into 4 groups, especially the nationality group since it was hard to find all the non English players and convert the variable to foreign.
+
+# Variable Descriptions
+
+```{r, include=FALSE}
+# Load the statistics into a tibble names premStats
+premStats <- read_csv('epl_player_stats_24_25.csv')
+as_tibble(premStats)
+
+
+# Remove the columns that are not needed
+premStats <- select(premStats, -'Conversion %', -'Passes%', -'Crosses %')
+```
+
+| Variable | Description |
+|------------------------------------|------------------------------------|
+| Player Name (Categorical) | The name of the player |
+| Placement (Categorical) | Around which place their team finished(Top5, Upper Mid, Lower Mid, Bottom 5) |
+| Nationality (Categorical) | If the player is from England (domestic) or not (foreign) |
+| Position (Categorical) | What position they play (FWD, MID, DEF) |
+| Appearances (Numerical) | How many games they played |
+| Minutes (Numerical) | How many minutes they played |
+| Goals (Numerical) | How many goals they scored |
+| Assists (Numerical) | How many assisted they got |
+| Shots (Numerical) | Shots attempted |
+| Shots on Target (Numerical) | Shots that were on target |
+| Big Chances Missed (Numerical) | Clear chances missed |
+| Offsides (Numerical) | Times caught offside |
+| Touches (Numerical) | Number of times the ball was touched |
+| Passes (Numerical) | Number of passes |
+| Successful Passes (Numerical) | Number of completed passes |
+| Crosses (Numerical) | Number of crosses |
+| Successful Crosses (Numerical) | Number of successful crosses |
+| Possession Won (Numerical) | Times possession won |
+| Dispossessed (Numerical) | Times Dispossessed |
+| Clean Sheets (Numerical) | Games without conceding a goal |
+| Clearances (Numerical) | Clearances |
+| Interceptions (Numerical) | Times ball was intercepted |
+| Blocks (Numerical) | Blocks made |
+| Tackles (Numerical) | Tackles Made |
+| Own Goals (Numerical) | Own goals scored |
+| Fouls (Numerical) | Number of fouls |
+| Yellow Cards (Numerical) | Number of yellow cards |
+| Red Cards (Numerical) | Number of red cards |
+
+# Univariate Variables
+
+## Nationality
+
+```{r, echo=FALSE}
+# Make the graph for the spilt between foreign and domestic players
+nationGraph <- ggplot(premStats, aes(x = Nationality)) + geom_bar(col='white', fill='red') + xlab('Nationality') + ggtitle('Foriegn VS Domestic Players')
+
+# display the graph
+nationGraph
+```
+
+There are far more foreign players than domestic players in the 24/25 season of the premier league. About 34% of the league is domestic players and about 66% of the league is foreign players. This [website](https://fbref.com/en/comps/9/2024-2025/nations/2024-2025-Premier-League-Nationalities) can give you proper breakdown of how many players from each country played in the 24/25 season of the premier league.
+
+## Goals
+
+```{r, echo=FALSE}
+# Make the graph for the goals scored during the season
+goalsGraph <- ggplot(premStats, aes(x = Goals)) + geom_bar(col='white', fill='black') + xlab('Goals') + ggtitle('# of goals scored')
+# Display the graph
+goalsGraph
+```
+
+This the distribution of goals scored by players during the 24/25 season is skewed right due the large amount players scoring 0 goals. Only 15 players were able to score 10 goals or more in 38 games. The median number goals scored by a player in a season was `r round(median(premStats$Goals), digits = 2)`. Mohamed Salah of Liverpool was highest scorer with 29 goals and there were over 200 players who ended the season with 0 goals.
+
+## Fouls
+
+```{r, echo=FALSE}
+# Make the graph for the fouls committed during the season
+foulGraph <- ggplot(premStats, aes(x = Fouls)) + geom_bar(col='gray', fill='blue') + xlab('Fouls') + ggtitle('# of fouls committed')
+# Display graph
+foulGraph
+
+# function to find the 5 number summary but don't display it
+#fivenum(premStats$Fouls)
+```
+
+The distribution of fouls by player during the 24/25 season is skewed right, which means most players didn't commit a foul during the entire season. The average player committed `r round(median(premStats$Fouls), digits = 2)` fouls in a season Antoine Semenyo led the league with 73 fouls. The IQR for graph is 21 fouls a season.
+
+## Yellow Cards
+
+```{r, echo=FALSE}
+# Make the graph for the yellow cards during the season
+yellowGraph <- ggplot(premStats, aes(x = `Yellow Cards`)) + geom_bar(col='black', fill='yellow') + xlab('Yellow Cards') + ggtitle('# of Yellow cards shown')
+# Display Graph
+yellowGraph
+
+# function to find the 5 number summary but don't display it
+#fivenum(premStats$`Yellow Cards`)
+```
+
+The distribution of yellow cards shown during the 24/25 season is skewed right. A lot of players didn't get a single yellow card the entire season, but that doesn't mean they didn't commit any fouls. Although Semenyo led the league in fouls, he didn't lead the league in yellow cards. Sasa Lukic, Liam Delap, and Flynn Downes all led the league with 12 yellow cards. The median amount yellow cards a players received a season was `r round(median(premStats[["Yellow Cards"]]), digits = 2)`. The IQR for this graph was 4 yellow cards a season.
+
+# Bivariate Variables
+
+## Position VS Fouls
+
+```{r, echo=FALSE}
+# Make a bivariate graph between the players position and fouls committed
+posVsMinGraph <- ggplot(premStats, aes(x = Position, y = Fouls, fill = Position)) + geom_col() + ggtitle('Position VS Fouls')
+
+# Display graph
+posVsMinGraph
+
+# Make a new tibble for each of the positions, so they can be used in the inline statistics.
+posFwd <- filter(premStats, Position == 'FWD')
+posMid <- filter(premStats, Position == 'MID')
+posDef <- filter(premStats, Position == 'DEF')
+
+```
+
+The graph shows that during the 24/25 season midfielders committed the most fouls followed by defenders and lastly the forwards. In the 24/25 season there were `r sum(premStats$Fouls)` fouls. Midfielders committed `r round((sum(posMid$Fouls)/sum(premStats$Fouls)) * 100,digits = 2)`% of fouls. The defenders in second place committed `r round((sum(posDef$Fouls)/sum(premStats$Fouls)) * 100,digits = 2)`% of the fouls and the Forwards, with the least amount of fouls, committed `r round((sum(posFwd$Fouls)/sum(premStats$Fouls)) * 100,digits = 2)`% of the fouls.
+
+## Goals and Successful passes
+
+```{r, echo=FALSE}
+# Make a bivariate graph between successful passes and goals
+goalsVsSuccessPass <- ggplot(premStats, aes(x = `Successful Passes`, y = Goals, color = Position)) + geom_point() + ggtitle('Goals VS Successful Passes')
+# Display graph
+goalsVsSuccessPass
+
+# Make a new tibble for each of the positions, so they can be used in the inline statistics.
+defGS <- filter(premStats, Position == 'DEF')
+midGS <- filter(premStats, Position == 'MID')
+fwdGS <- filter(premStats, Position == 'FWD')
+```
+
+The correlation coefficient for the forwards is `r round(cor(fwdGS$Goals,fwdGS["Successful Passes"]),digits = 2)` which means there is medium positive relationship between goals and Successful passes for forwards. The correlation coefficient for the midfielders is `r round(cor(midGS$Goals,midGS["Successful Passes"]),digits = 2)` which means there is weak positive relationship between goals and Successful passes for midfielders. The correlation coefficient for the defenders is `r round(cor(defGS$Goals,defGS["Successful Passes"]),digits = 2)` which means there is weak positive relationship between goals and Successful passes for defenders.
+
+## Team placement vs Red Cards
+
+```{r, echo=FALSE}
+# Make a bivariate graph between teams placement and red cards
+placeVsRed <- ggplot(premStats, aes(x = Placement, y = `Red Cards`,)) + geom_col(col = 'black', fill = 'red') + ggtitle('Placement VS Red Cards')
+# Display graph
+placeVsRed
+
+# Make a new tibble for each of the team's placement, so they can be used in the inline statistics.
+t5 <- filter(premStats, Placement == "Top 5")
+um5 <- filter(premStats, Placement == "Upper Mid")
+lm5 <- filter(premStats, Placement == "Lower Mid")
+b5 <- filter(premStats, Placement == "Bottom 5")
+```
+
+In this graph each individual block represents a player. The teams that finished in lower mid (11-15) part of table led the league with red cards with 15, which means they received `r round((sum(lm5["Red Cards"])/sum(premStats["Red Cards"])),digits = 2) * 100`% of the league's red cards. In second place were the teams that finished in the top 5 with 14 red cards, which is `r round((sum(t5["Red Cards"])/sum(premStats["Red Cards"])),digits = 2) * 100`% of league. In third were the teams who finished in the bottom 5 with 12 cards and `r round((sum(b5["Red Cards"])/sum(premStats["Red Cards"])),digits = 2) * 100`% of league's red cards. The teams with the least amount of red cards were the teams who finished in upper mid (6-10) part of the table. They only 10 cards being `r round((sum(um5["Red Cards"])/sum(premStats["Red Cards"])),digits = 2) * 100`% of league.
+
+## Goal contributions vs minutes per game
+
+Not every player in the league is given the same amount of time to play. Although some players might have more minutes than another player, that doesn't mean they got more playtime. A lot of player can come off the bench for the last 5 minutes of the game, so that counts as an appearance but only 5 mins.
+
+The goals and assist graphs are heavily skewed due to the high number of 0s, since they also count players who barely played any games. It is also important to mix goals and assists due to the difference in position, midfielders don't get as much chance to score as forwards and forwards don't get as much to assist as midfielders. This [website](https://premierleaguenow.co.uk/2025/04/01/ga-in-the-premier-league-what-it-means/) goes deeper in the importance of G/A. There are 38 games in and starters should play more than half the games around 20 games a season.
+
+```{r, echo=FALSE}
+# Make the new statistics GA(Goals + Assists) and minPerGame(minutes/Appearances).
+premStats <- mutate(premStats, GA = Goals + Assists)
+premStats <- mutate(premStats, minPerGame = round(Minutes/Appearances, digits = 0))
+
+# Make the graph of the new statistics
+GAGraph <- ggplot(premStats, aes(x = minPerGame, y = GA, color = Position)) + geom_point()
+# Display graph
+GAGraph
+
+# Make a new tibble for each of the positions, so they can be used in the inline statistics.
+posFwd <- filter(premStats, Position == 'FWD')
+posMid <- filter(premStats, Position == 'MID')
+posDef <- filter(premStats, Position == 'DEF')
+```
+
+The correlation coefficient for the forwards is `r round(cor(posFwd$GA,posFwd$minPerGame),digits = 2)` which means there is strong positive relationship between G/A and minuets per game for forwards. The correlation coefficient for the midfielders is `r round(cor(posMid$GA,posMid$minPerGame),digits = 2)` which means there is medium positive relationship between G/A and minuets per game for midfielders. The correlation coefficient for the defenders is `r round(cor(posDef$GA,posDef$minPerGame),digits = 2)` which means there is medium positive relationship between goals and Successful passes for defenders. This implies that for forwards the more time they are given to play the more likely they are to score or assist. On the other hand, for defenders and midfielders the amount of time they get to play a game doesn't really affect their goal contributions. Since they play much further back than forwards, they don't get as much opportunities to score or assist.
+
+# Choice elements
+
+1.  In line code: I included inline code 17 times. I used them in all the bivariate and univariate paragraphs except for the first one on nationality.
+
+2.  Hyperlinks: I included 2 additional hyperlinks. One was is the nationality paragraph and the other was in the GA vs minutes per game paragraph.
+
+3.  Floating table: I included a floating table for easy navigation
+
+4.  New variables: I created 2 new variables (GA and minPerGame), both in the code for GA vs minutes per game.
+
+5.  Multivariate: Both the GA vs minPerGame and the goals vs successful passes graphs are multivariate
+
+# Conclusion
+
+In the 24/25 season of the premier league, 66% of the league were foreign players while 34% were domestic players. All the univariate variables discussed (goals, yellow cards, fouls) were skewed right since a lot of the players had 0 in each stat. Midfielders committed the more than half of fouls and forwards had the strongest relationship between goals and successful passes. Teams that finished in the lower mid (11-15) had the most red cards being 29% of the league. The relationship between GA and minutes per game was the strongest for forwards again.
+
+# References
+
+<https://data.scorenetwork.org/soccer/epl-player-stats-2425.html>
+
+<https://www.espn.com/soccer/stats/_/league/ENG.1/season/2024>
+
+<https://en.wikipedia.org/wiki/Premier_League>
+
+<https://fbref.com/en/comps/9/2024-2025/nations/2024-2025-Premier-League-Nationalities>
+
+<https://premierleaguenow.co.uk/2025/04/01/ga-in-the-premier-league-what-it-means/>
